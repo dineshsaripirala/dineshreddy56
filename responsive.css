@@ -1,0 +1,62 @@
+/* ═══════════════════════════════════════════════════════════
+   STACKLY AIRLINES — responsive.css
+════════════════════════════════════════════════════════════ */
+
+@media (max-width: 1100px) {
+  .footer-top { grid-template-columns: 1fr 1fr; }
+  .footer-brand { grid-column: 1 / -1; }
+  .hero-content-wrap { grid-template-columns: 1fr; }
+  .luxury-card img { min-height: 300px; }
+  .hero-left h1 { font-size: 3.2rem; }
+  .ultra-hero { padding: 6rem 1.5rem; }
+  .about-story { grid-template-columns: 1fr; gap: 2rem; }
+  .team-grid { grid-template-columns: repeat(2,1fr); }
+  .contact-wrap { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 900px) {
+  nav { padding: 0.8rem 1.5rem; }
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+  .nav-right .nav-cta#signInBtn { display: none; }
+  .features { grid-template-columns: repeat(2,1fr); padding: 2rem 1.25rem; }
+  .section { padding: 2.5rem 1.25rem; }
+  .routes-grid { grid-template-columns: repeat(2,1fr); gap: 1rem; }
+  .cards-grid { grid-template-columns: repeat(2,1fr); padding: 0 1.25rem 2rem; gap: 1rem; }
+  .deals-grid { grid-template-columns: 1fr; }
+  .deals-full-grid { grid-template-columns: 1fr; padding: 0 1.25rem 2rem; }
+  .about-stats-row { grid-template-columns: repeat(2,1fr); padding: 2rem 1.25rem; }
+  .values-grid { grid-template-columns: 1fr; }
+  .faq-grid { grid-template-columns: 1fr; }
+  .mytrips-hero { padding: 6rem 1.25rem 2rem; }
+  .trips-tabs-row { padding: 0 1.25rem; }
+  .trips-list { padding: 0 1.25rem 2rem; }
+  .contact-wrap { padding: 1.5rem 1.25rem 3rem; }
+  .team-section, .values-section, .faq-section { padding: 3rem 1.25rem; }
+}
+
+@media (max-width: 600px) {
+  .section { padding: 2rem 0.75rem; }
+  .booking-wrap { padding: 1rem 0.75rem; }
+  .hero-left h1 { font-size: 2.2rem; }
+  .hero-left p { font-size: 0.95rem; }
+  .ultra-hero { padding: 5rem 1rem 3rem; }
+  .routes-grid, .cards-grid { grid-template-columns: 1fr; }
+  .deals-full-grid { grid-template-columns: 1fr; padding: 0 0.75rem 1.5rem; }
+  .search-grid { grid-template-columns: 1fr; }
+  .booking-card { padding: 1rem; border-radius: 16px; }
+  .field-row { grid-template-columns: 1fr; }
+  .swap-btn { display: none; }
+  .page-hero { padding: 6rem 1rem 2.5rem; }
+  .page-hero h1 { font-size: 1.9rem; }
+  .hotel-search-grid { grid-template-columns: 1fr; }
+  .about-stats-row { grid-template-columns: 1fr 1fr; }
+  .team-grid { grid-template-columns: 1fr 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .contact-form-box { padding: 1.5rem 1rem; }
+  .mega-footer { padding: 3rem 1rem 1.5rem; }
+  .footer-top { grid-template-columns: 1fr; gap: 1.5rem; }
+  .toast { bottom: 1rem; left: 0.75rem; right: 0.75rem; width: auto; }
+  .error-404-num { font-size: 6rem; }
+  .result-card { grid-template-columns: 1fr; gap: 1rem; }
+}

@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stackly Airlines — Hot Deals</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="animations.css">
+<link rel="stylesheet" href="responsive.css">
+</head>
+<body>
+<!-- ════ NAVBAR ════ -->
+<nav>
+  <a class="logo" href="index.html" aria-label="Stackly Airlines Home">
+    <svg width="150" height="36" viewBox="0 0 150 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <text x="4" y="26" font-family="Georgia,serif" font-size="22" font-weight="700" fill="#c9a84c" letter-spacing="-0.5">✈ Stackly</text>
+    </svg>
+  </a>
+  <ul class="nav-links">
+    <li><a id="nav-flights"  href="index.html">Flights</a></li>
+    <li><a id="nav-hotels"   href="hotels.html">Hotels</a></li>
+    <li><a id="nav-packages" href="packages.html">Packages</a></li>
+    <li><a id="nav-mytrips"  href="mytrips.html">My Trips</a></li>
+    <li><a id="nav-deals"    href="deals.html">Deals</a></li>
+    <li><a id="nav-Blog"  href="Blog.html">Blog</a></li>
+    <li><a id="nav-about"    href="about.html">About</a></li>
+    <li><a id="nav-contact"  href="contact.html">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="user-menu-wrap" id="userMenuWrap">
+      <button class="nav-cta" id="signInBtn" onclick="openModal()">Sign In</button>
+      <button class="nav-cta signed-in" id="userBtn" style="display:none" onclick="toggleUserMenu()">
+        <span id="userInitials">A</span> Account ▾
+      </button>
+      <div class="user-dropdown" id="userDropdown">
+        <div class="user-info">
+          <div class="user-name"  id="ddName">—</div>
+          <div class="user-email" id="ddEmail">—</div>
+          <div class="user-miles">✦ <span id="ddMiles">0</span> Miles</div>
+        </div>
+        <a class="dropdown-item" href="mytrips.html">✈ My Trips</a>
+        <button class="dropdown-item" onclick="showToast('Profile coming soon!','⚙️')">⚙️ Profile</button>
+        <button class="dropdown-item" onclick="showToast('Miles dashboard coming soon!','🏆')">🏆 Miles</button>
+        <button class="dropdown-item danger" onclick="signOut()">Sign Out</button>
+      </div>
+    </div>
+    <button class="hamburger" id="hamburger" onclick="toggleMobileMenu()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ════ MOBILE MENU ════ -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html"    onclick="closeMobileMenu()">✈ Flights</a>
+  <a href="hotels.html"   onclick="closeMobileMenu()">🏨 Hotels</a>
+  <a href="packages.html" onclick="closeMobileMenu()">🧳 Packages</a>
+  <a href="mytrips.html"  onclick="closeMobileMenu()">📋 My Trips</a>
+  <a href="deals.html"    onclick="closeMobileMenu()">🔥 Deals</a>
+  <a href="about.html"    onclick="closeMobileMenu()">🌐 About</a>
+  <a href="contact.html"  onclick="closeMobileMenu()">📞 Contact</a>
+  <a class="mob-cta" onclick="openModal();closeMobileMenu()" id="mobSignIn">Sign In</a>
+</div>
+
+<a class="home-float-btn" href="index.html" title="Go Home">⌂</a>
+<div class="toast" id="toast"><span class="toast-icon" id="toastIcon">✓</span><span class="toast-msg" id="toastMsg">Done!</span></div>
+<!-- ════ SIGN IN MODAL ════ -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-logo">✈ Stackly</div>
+    <h2 id="modalTitle">Welcome back</h2>
+    <p id="modalSubtitle">Sign in to access your trips and miles</p>
+    <div class="modal-tabs">
+      <button class="modal-tab active" id="signinTab" onclick="switchAuthTab('signin')">Sign In</button>
+      <button class="modal-tab"        id="signupTab" onclick="switchAuthTab('signup')">Create Account</button>
+    </div>
+    <div id="modalError"      class="modal-error"></div>
+    <div id="modalSuccessMsg" class="modal-success-msg"></div>
+    <div id="signinForm">
+      <div class="form-field"><label>Email</label><input type="email" id="loginEmail" placeholder="you@example.com"/></div>
+      <div class="form-field"><label>Password</label><input type="password" id="loginPass" placeholder="••••••••"/></div>
+      <div class="form-field"><label>Role field</label>
+        <select id="Rolefield">
+          <option value="">Select a Rolefield...</option>
+          <option>Flights</option>
+          <option>Hotels</option>
+          <option>Packages</option>
+          <option>My Trips</option>
+          <option>Deals</option>
+          <option>About</option>
+          <option>Contact</option>
+          
+        </select>
+      </div>
+    
+    
+      <button class="modal-submit" onclick="doSignIn()">Sign In →</button>
+      <!-- ════ <div class="modal-divider">— or continue with —</div>
+      <div class="social-btns">
+        <button class="social-btn" onclick="socialSignIn('Google')">🌐 Google</button>
+        <button class="social-btn" onclick="socialSignIn('Apple')">🍎 Apple</button>
+      </div>════ -->
+    </div>
+    <div id="signupForm" style="display:none">
+      <div class="form-field"><label>Full Name</label><input type="text" id="regName" placeholder="Priya Sharma"/></div>
+      <div class="form-field"><label>Email</label><input type="email" id="regEmail" placeholder="you@example.com"/></div>
+      <div class="form-field"><label>Password</label><input type="password" id="regPass" placeholder="Min. 8 characters"/></div>
+      <button class="modal-submit" onclick="doSignUp()">Create Account →</button>
+    </div>
+  </div>
+</div>
+<!-- ════ 404 OVERLAY ════ -->
+<div class="error-404-overlay" id="error404Overlay">
+  <div class="error-404-box">
+    <div class="error-404-num">404</div>
+    <div class="error-404-subtitle">Feature Unavailable</div>
+    <div class="error-404-title">Page Not Found</div>
+    <div class="error-404-desc">Oops! This feature is currently unavailable.<br>Head back and explore what's ready for you.</div>
+    <button class="error-404-btn" id="error404GoHome">⌂ Go Home</button>
+  </div>
+</div>
+<!-- ════ DEALS PAGE ════ -->
+<div class="deals-page-hero">
+  <h1>Hot <span>Deals</span></h1>
+  <p>Exclusive fares for a limited time only. Book before the clock runs out.</p>
+  <div class="deals-countdown">
+    <p>⚡ Flash Sale ends in:</p>
+    <div class="countdown-timer">
+      <div class="ctime"><div class="num" id="ctHr">47</div><div class="lbl">Hours</div></div>
+      <div class="ctime-sep">:</div>
+      <div class="ctime"><div class="num" id="ctMin">59</div><div class="lbl">Mins</div></div>
+      <div class="ctime-sep">:</div>
+      <div class="ctime"><div class="num" id="ctSec">00</div><div class="lbl">Secs</div></div>
+    </div>
+  </div>
+</div>
+<div class="deals-full-grid">
+  <div class="deal-full-card" onclick="show404Page()"><div class="deal-card-header"><img src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=380&q=55&auto=format&fit=crop" alt="Business" loading="lazy"/><div class="deal-card-header-overlay"></div><div class="deal-discount">30% OFF</div></div><div class="deal-card-body"><div class="deal-card-title">Business Class to Europe</div><div class="deal-card-desc">Flat-bed business class to London, Paris, Frankfurt from major Indian cities. Valid Jun–Sep 2026.</div><div class="deal-card-footer"><div class="deal-card-price">₹89,999 <span class="old">₹1,28,570</span></div><button class="grab-btn">Grab Deal →</button></div></div></div>
+  <div class="deal-full-card" onclick="show404Page()"><div class="deal-card-header"><img src="https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=380&q=55&auto=format&fit=crop" alt="Goa" loading="lazy"/><div class="deal-card-header-overlay"></div><div class="deal-discount">40% OFF</div></div><div class="deal-card-body"><div class="deal-card-title">Weekend Goa Escape</div><div class="deal-card-desc">Direct flights from Bengaluru every Friday evening. Perfect quick getaway for the monsoon season.</div><div class="deal-card-footer"><div class="deal-card-price">₹3,999 <span class="old">₹6,665</span></div><button class="grab-btn">Grab Deal →</button></div></div></div>
+  <div class="deal-full-card" onclick="show404Page()"><div class="deal-card-header"><img src="https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=380&q=55&auto=format&fit=crop" alt="Singapore" loading="lazy"/><div class="deal-card-header-overlay"></div><div class="deal-discount">25% OFF</div></div><div class="deal-card-body"><div class="deal-card-title">Singapore Long Weekend</div><div class="deal-card-desc">Non-stop from Mumbai with Marina Bay Sands hotel package add-on option available.</div><div class="deal-card-footer"><div class="deal-card-price">₹12,800 <span class="old">₹17,067</span></div><button class="grab-btn">Grab Deal →</button></div></div></div>
+  <div class="deal-full-card" onclick="show404Page()"><div class="deal-card-header"><img src="https://images.unsplash.com/photo-1540202404-a2f29016b523?w=380&q=55&auto=format&fit=crop" alt="Sri Lanka" loading="lazy"/><div class="deal-card-header-overlay"></div><div class="deal-discount">35% OFF</div></div><div class="deal-card-body"><div class="deal-card-title">Delhi → Colombo Island Getaway</div><div class="deal-card-desc">Direct 3h 40m flight. Explore ancient temples, lush tea estates and pristine beaches.</div><div class="deal-card-footer"><div class="deal-card-price">₹9,299 <span class="old">₹14,306</span></div><button class="grab-btn">Grab Deal →</button></div></div></div>
+  <div class="deal-full-card" onclick="show404Page()"><div class="deal-card-header"><img src="https://images.unsplash.com/photo-1508009603885-50cf7c579365?w=380&q=55&auto=format&fit=crop" alt="Bangkok" loading="lazy"/><div class="deal-card-header-overlay"></div><div class="deal-discount">20% OFF</div></div><div class="deal-card-body"><div class="deal-card-title">Mumbai → Bangkok Bonanza</div><div class="deal-card-desc">Street food, temples, rooftop bars and world-class spas. 1-stop via Singapore. Economy class.</div><div class="deal-card-footer"><div class="deal-card-price">₹22,100 <span class="old">₹27,625</span></div><button class="grab-btn">Grab Deal →</button></div></div></div>
+  <div class="deal-full-card" onclick="show404Page()"><div class="deal-card-header"><img src="https://images.unsplash.com/photo-1485871981521-5b1fd3805eee?w=380&q=55&auto=format&fit=crop" alt="New York" loading="lazy"/><div class="deal-card-header-overlay"></div><div class="deal-discount">15% OFF</div></div><div class="deal-card-body"><div class="deal-card-title">First Class to New York</div><div class="deal-card-desc">Private suite, chauffeur transfer, and Michelin-starred dining at 40,000 feet. One-way from Chennai.</div><div class="deal-card-footer"><div class="deal-card-price">₹1,89,000 <span class="old">₹2,22,353</span></div><button class="grab-btn">Grab Deal →</button></div></div></div>
+</div>
+<!-- ════ FOOTER ════ -->
+<footer class="mega-footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="index.html" style="text-decoration:none">
+        <h2>✈ Stackly Airlines</h2>
+      </a>
+      <p>Premium airline experiences crafted for modern travelers. Explore luxury journeys, smart travel technology, and unforgettable adventures.</p>
+      <div class="social-row">
+        
+        <div class="social-circle" data-404>📸</div>
+        <div class="social-circle" data-404>▶</div>
+        <div class="social-circle" data-404>𝕏</div>
+        
+      </div>
+    </div>
+    <div class="footer-links-col">
+      <h3>Company</h3>
+      <a href="about.html">About Us</a>
+      <a href="404.html">Careers</a>
+      <a href="404.html">Investors</a>
+      <a href="404.html">Newsroom</a>
+    </div>
+    <div class="footer-links-col">
+      <h3>Travel</h3>
+        <a href="index.html">Flights</a>
+        <a href="hotels.html">Hotels</a>
+        <a href="packages.html">Packages</a>
+        <a href="deals.html">Deals</a>
+    </div>
+    <div class="footer-links-col">
+      <h3>Support</h3>
+      <a href="contact.html">Help Center</a>
+      <a href="404.html">Refund Policy</a>
+      <a href="404.html">Travel Insurance</a>
+      <a href="contact.html">Customer Care</a>
+    </div>
+    <div class="newsletter-box">
+      <h3>Join Newsletter</h3>
+      <p>Receive exclusive offers and premium travel updates.</p>
+      <div class="newsletter-input">
+        <input type="email" placeholder="Enter your email">
+        <button onclick="show404Page()">Subscribe</button>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 Stackly Airlines — Premium Luxury Airline Experience</p>
+  </div>
+</footer>
+<script src="main.js"></script>
+<script src="navigation.js"></script>
+<script src="404.js"></script>
+<script src="utils.js"></script>
+</body>
+</html>

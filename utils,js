@@ -1,0 +1,220 @@
+/* ═══════════════════════════════════════════════════════════
+   STACKLY AIRLINES — utils.js
+   Page-specific utilities: flights, packages, trips, contact, FAQ
+════════════════════════════════════════════════════════════ */
+
+'use strict';
+
+// ── FLIGHT SEARCH ────────────────────────────────────────
+const airlinesData = [
+  { name:'Stackly Air',  icon:'✈',  dep:'06:15', arr:'10:00',    duration:'3h 45m', stops:'Direct', base:6499 },
+  { name:'IndiaJet',     icon:'🛫', dep:'08:45', arr:'13:00',    duration:'4h 15m', stops:'1 stop', base:5899 },
+  { name:'AirConnect',   icon:'🌏', dep:'13:20', arr:'17:30',    duration:'4h 10m', stops:'Direct', base:7200 },
+  { name:'BlueStar',     icon:'⭐', dep:'23:50', arr:'03:35+1', duration:'3h 45m', stops:'Direct', base:8100 },
+];
+
+function setTab(btn, label) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const retField = document.getElementById('return-field');
+  if (retField) retField.style.display = (label === 'Round Trip') ? 'block' : 'none';
+}
+
+function swapCities() {
+  const f = document.getElementById('from');
+  const t = document.getElementById('to');
+  if (!f || !t) return;
+  [f.value, t.value] = [t.value, f.value];
+}
+
+function fillRoute(from, to) {
+  const f = document.getElementById('from');
+  const t = document.getElementById('to');
+  if (!f || !t) return;
+  f.value = from; t.value = to;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  showToast(`Route ${from} → ${to} loaded!`, '✈');
+  setTimeout(() => searchFlights(), 400);
+}
+
+function searchFlights() {
+  const fromEl = document.getElementById('from');
+  const toEl   = document.getElementById('to');
+  if (!fromEl || !toEl) return;
+  const from = fromEl.value.trim();
+  const to   = toEl.value.trim();
+  if (!from || !to) { showToast('Please enter departure and destination cities.', '⚠️'); return; }
+
+  document.getElementById('resFrom').textContent = from.toUpperCase();
+  document.getElementById('resTo').textContent   = to.toUpperCase();
+  const panel     = document.getElementById('resultsPanel');
+  const container = document.getElementById('flightResults');
+  container.innerHTML = '<div style="text-align:center;padding:2rem;color:var(--text-muted)">🔍 Searching flights...</div>';
+  panel.classList.add('show');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  setTimeout(() => {
+    container.innerHTML = airlinesData.map(a => `
+      <div class="result-card" onclick="show404Page()">
+        <div class="airline-info">
+          <div class="airline-logo">${a.icon}</div>
+          <div>
+            <div style="font-weight:600">${a.name}</div>
+            <div class="airline-name">Economy · ${a.stops}</div>
+          </div>
+        </div>
+        <div>
+          <div class="flight-time">${a.dep}</div>
+          <div style="font-size:0.8rem;color:var(--text-muted)">${from.toUpperCase()}</div>
+        </div>
+        <div class="flight-stop">
+          <div class="flight-stop-line">
+            <div class="stop-dot"></div><div class="stop-line"></div><div class="stop-dot"></div>
+          </div>
+          <div>${a.duration}</div>
+          <div style="font-size:0.72rem">${a.stops}</div>
+        </div>
+        <div>
+          <div class="flight-time">${a.arr}</div>
+          <div style="font-size:0.8rem;color:var(--text-muted)">${to.toUpperCase()}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="result-price">₹${a.base.toLocaleString('en-IN')}</div>
+          <button class="book-now-btn" onclick="event.stopPropagation();show404Page()">Book Now</button>
+        </div>
+      </div>`).join('');
+  }, 900);
+}
+
+function toggleChip(btn) { btn.classList.toggle('on'); }
+
+// ── INIT DATES ───────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  const today = new Date();
+  const fmt   = d => d.toISOString().split('T')[0];
+  const depEl    = document.getElementById('dep');
+  const retEl    = document.getElementById('ret');
+  const hotelIn  = document.getElementById('hotelIn');
+  const hotelOut = document.getElementById('hotelOut');
+  if (depEl)    depEl.value    = fmt(new Date(today.getTime() + 7  * 86400000));
+  if (retEl)    retEl.value    = fmt(new Date(today.getTime() + 14 * 86400000));
+  if (hotelIn)  hotelIn.value  = fmt(new Date(today.getTime() + 7  * 86400000));
+  if (hotelOut) hotelOut.value = fmt(new Date(today.getTime() + 10 * 86400000));
+});
+
+// ── COUNTDOWN TIMER ──────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  const ctHr  = document.getElementById('ctHr');
+  const ctMin = document.getElementById('ctMin');
+  const ctSec = document.getElementById('ctSec');
+  if (!ctHr) return;
+
+  const saleEnd = Date.now() + 47 * 3600000 + 59 * 60000;
+  const pad = n => String(n).padStart(2, '0');
+
+  setInterval(() => {
+    const diff = Math.max(0, saleEnd - Date.now());
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    ctHr.textContent  = pad(h);
+    ctMin.textContent = pad(m);
+    ctSec.textContent = pad(s);
+  }, 1000);
+});
+
+// ── PACKAGES FILTER ──────────────────────────────────────
+function filterPkg(btn, cat) {
+  document.querySelectorAll('.pkg-filter').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('[data-cat]').forEach(card => {
+    card.style.display = (cat === 'all' || card.dataset.cat === cat) ? '' : 'none';
+  });
+}
+
+// ── MY TRIPS ─────────────────────────────────────────────
+let currentTripTab = 'upcoming';
+const bookedTrips = {
+  upcoming:  [],
+  past: [
+    { icon:'✈', route:'BLR → DXB', meta:'Stackly SW1001 · 12 Jan 2026 · Economy', status:'completed' },
+    { icon:'✈', route:'DXB → BLR', meta:'Stackly SW1002 · 20 Jan 2026 · Economy', status:'completed' },
+  ],
+  cancelled: [],
+};
+
+function switchTripTab(btn, tab) {
+  document.querySelectorAll('.trip-nav-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentTripTab = tab;
+  renderTrips();
+}
+
+function renderTrips() {
+  const container = document.getElementById('tripsList');
+  if (!container) return;
+  if (!currentUser) {
+    container.innerHTML = `
+      <div class="no-trips">
+        <div class="no-trips-icon">🔒</div>
+        <h3>Sign in to see your trips</h3>
+        <p>Your bookings appear here after signing in.</p>
+        <br>
+        <button class="search-btn" onclick="openModal()" style="margin:0 auto;display:block">Sign In</button>
+      </div>`;
+    return;
+  }
+  const trips = bookedTrips[currentTripTab] || [];
+  if (!trips.length) {
+    const labels = { upcoming:'No upcoming trips yet', past:'No past trips', cancelled:'No cancelled bookings' };
+    const subs   = { upcoming:'Book a flight, hotel or package to see it here.', past:'Completed travels appear here.', cancelled:'Cancelled bookings appear here.' };
+    container.innerHTML = `
+      <div class="no-trips">
+        <div class="no-trips-icon">✈</div>
+        <h3>${labels[currentTripTab]}</h3>
+        <p>${subs[currentTripTab]}</p>
+      </div>`;
+    return;
+  }
+  container.innerHTML = trips.map(t => `
+    <div class="trip-item">
+      <div class="trip-icon">${t.icon}</div>
+      <div>
+        <div class="trip-route">${t.route}</div>
+        <div class="trip-meta">${t.meta}</div>
+      </div>
+      <div><span class="trip-status status-${t.status}">${t.status.charAt(0).toUpperCase() + t.status.slice(1)}</span></div>
+    </div>`).join('');
+}
+
+// ── CONTACT FORM ─────────────────────────────────────────
+function submitContact() {
+  const first = document.getElementById('cFirstName')?.value.trim();
+  const email = document.getElementById('cEmail')?.value.trim();
+  const msg   = document.getElementById('cMsg')?.value.trim();
+  const topic = document.getElementById('cTopic')?.value;
+  if (!first || !email || !msg || !topic) { showToast('Please fill in all required fields.', '⚠️'); return; }
+  if (!email.includes('@')) { showToast('Please enter a valid email address.', '⚠️'); return; }
+  const success = document.getElementById('contactSuccess');
+  if (success) success.style.display = 'block';
+  showToast('Message sent successfully!', '✅');
+  setTimeout(() => { if (success) success.style.display = 'none'; }, 5000);
+}
+
+// ── FAQ TOGGLE ───────────────────────────────────────────
+function toggleFaq(el) {
+  const isOpen = el.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i => {
+    i.classList.remove('open');
+    i.querySelector('.faq-q span').textContent = '+';
+  });
+  if (!isOpen) {
+    el.classList.add('open');
+    el.querySelector('.faq-q span').textContent = '−';
+  }
+}
+
+// Init trips on page load
+document.addEventListener('DOMContentLoaded', () => {
+  if (document.getElementById('tripsList')) renderTrips();
+});

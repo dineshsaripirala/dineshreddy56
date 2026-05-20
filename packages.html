@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stackly Airlines — Holiday Packages</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="animations.css">
+<link rel="stylesheet" href="responsive.css">
+</head>
+<body>
+<!-- ════ NAVBAR ════ -->
+<nav>
+  <a class="logo" href="index.html" aria-label="Stackly Airlines Home">
+    <svg width="150" height="36" viewBox="0 0 150 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <text x="4" y="26" font-family="Georgia,serif" font-size="22" font-weight="700" fill="#c9a84c" letter-spacing="-0.5">✈ Stackly</text>
+    </svg>
+  </a>
+  <ul class="nav-links">
+    <li><a id="nav-flights"  href="index.html">Flights</a></li>
+    <li><a id="nav-hotels"   href="hotels.html">Hotels</a></li>
+    <li><a id="nav-packages" href="packages.html">Packages</a></li>
+    <li><a id="nav-mytrips"  href="mytrips.html">My Trips</a></li>
+    <li><a id="nav-deals"    href="deals.html">Deals</a></li>
+    <li><a id="nav-Blog"  href="Blog.html">Blog</a></li>
+    <li><a id="nav-about"    href="about.html">About</a></li>
+    <li><a id="nav-contact"  href="contact.html">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="user-menu-wrap" id="userMenuWrap">
+      <button class="nav-cta" id="signInBtn" onclick="openModal()">Sign In</button>
+      <button class="nav-cta signed-in" id="userBtn" style="display:none" onclick="toggleUserMenu()">
+        <span id="userInitials">A</span> Account ▾
+      </button>
+      <div class="user-dropdown" id="userDropdown">
+        <div class="user-info">
+          <div class="user-name"  id="ddName">—</div>
+          <div class="user-email" id="ddEmail">—</div>
+          <div class="user-miles">✦ <span id="ddMiles">0</span> Miles</div>
+        </div>
+        <a class="dropdown-item" href="mytrips.html">✈ My Trips</a>
+        <button class="dropdown-item" onclick="showToast('Profile coming soon!','⚙️')">⚙️ Profile</button>
+        <button class="dropdown-item" onclick="showToast('Miles dashboard coming soon!','🏆')">🏆 Miles</button>
+        <button class="dropdown-item danger" onclick="signOut()">Sign Out</button>
+      </div>
+    </div>
+    <button class="hamburger" id="hamburger" onclick="toggleMobileMenu()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ════ MOBILE MENU ════ -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html"    onclick="closeMobileMenu()">✈ Flights</a>
+  <a href="hotels.html"   onclick="closeMobileMenu()">🏨 Hotels</a>
+  <a href="packages.html" onclick="closeMobileMenu()">🧳 Packages</a>
+  <a href="mytrips.html"  onclick="closeMobileMenu()">📋 My Trips</a>
+  <a href="deals.html"    onclick="closeMobileMenu()">🔥 Deals</a>
+  <a href="about.html"    onclick="closeMobileMenu()">🌐 About</a>
+  <a href="contact.html"  onclick="closeMobileMenu()">📞 Contact</a>
+  <a class="mob-cta" onclick="openModal();closeMobileMenu()" id="mobSignIn">Sign In</a>
+</div>
+
+<a class="home-float-btn" href="index.html" title="Go Home">⌂</a>
+<div class="toast" id="toast"><span class="toast-icon" id="toastIcon">✓</span><span class="toast-msg" id="toastMsg">Done!</span></div>
+<!-- ════ SIGN IN MODAL ════ -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-logo">✈ Stackly</div>
+    <h2 id="modalTitle">Welcome back</h2>
+    <p id="modalSubtitle">Sign in to access your trips and miles</p>
+    <div class="modal-tabs">
+      <button class="modal-tab active" id="signinTab" onclick="switchAuthTab('signin')">Sign In</button>
+      <button class="modal-tab"        id="signupTab" onclick="switchAuthTab('signup')">Create Account</button>
+    </div>
+    <div id="modalError"      class="modal-error"></div>
+    <div id="modalSuccessMsg" class="modal-success-msg"></div>
+    <div id="signinForm">
+      <div class="form-field"><label>Email</label><input type="email" id="loginEmail" placeholder="you@example.com"/></div>
+      <div class="form-field"><label>Password</label><input type="password" id="loginPass" placeholder="••••••••"/></div>
+     
+      <div class="form-field"><label>Role field</label>
+        <select id="Rolefield">
+          <option value="">Select a Rolefield...</option>
+          <option>Flights</option>
+          <option>Hotels</option>
+          <option>Packages</option>
+          <option>My Trips</option>
+          <option>Deals</option>
+          <option>About</option>
+          <option>Contact</option>
+          
+        </select>
+      </div>
+     
+     
+      <button class="modal-submit" onclick="doSignIn()">Sign In →</button>
+      <!-- ════   <div class="modal-divider">— or continue with —</div>
+      <div class="social-btns">
+        <button class="social-btn" onclick="socialSignIn('Google')">🌐 Google</button>
+        <button class="social-btn" onclick="socialSignIn('Apple')">🍎 Apple</button>
+      </div>════ -->
+    </div>
+    <div id="signupForm" style="display:none">
+      <div class="form-field"><label>Full Name</label><input type="text" id="regName" placeholder="Priya Sharma"/></div>
+      <div class="form-field"><label>Email</label><input type="email" id="regEmail" placeholder="you@example.com"/></div>
+      <div class="form-field"><label>Password</label><input type="password" id="regPass" placeholder="Min. 8 characters"/></div>
+      <button class="modal-submit" onclick="doSignUp()">Create Account →</button>
+    </div>
+  </div>
+</div>
+<!-- ════ 404 OVERLAY ════ -->
+<div class="error-404-overlay" id="error404Overlay">
+  <div class="error-404-box">
+    <div class="error-404-num">404</div>
+    <div class="error-404-subtitle">Feature Unavailable</div>
+    <div class="error-404-title">Page Not Found</div>
+    <div class="error-404-desc">Oops! This feature is currently unavailable.<br>Head back and explore what's ready for you.</div>
+    <button class="error-404-btn" id="error404GoHome">⌂ Go Home</button>
+  </div>
+</div>
+<!-- ════ PACKAGES PAGE ════ -->
+<div class="page-hero">
+  <h1>Holiday <span>Packages</span></h1>
+  <p>All-inclusive deals combining flights, hotels, and experiences — handpicked by our travel experts.</p>
+</div>
+<div class="pkg-filter-row">
+  <button class="pkg-filter on" onclick="filterPkg(this,'all')">All</button>
+  <button class="pkg-filter" onclick="filterPkg(this,'beach')">🏖️ Beach</button>
+  <button class="pkg-filter" onclick="filterPkg(this,'city')">🏙️ City Break</button>
+  <button class="pkg-filter" onclick="filterPkg(this,'adventure')">🧗 Adventure</button>
+  <button class="pkg-filter" onclick="filterPkg(this,'luxury')">💎 Luxury</button>
+  <button class="pkg-filter" onclick="filterPkg(this,'culture')">🏛️ Culture</button>
+</div>
+<div class="cards-grid">
+  <div class="img-card" data-cat="beach" onclick="show404Page()"><div class="img-card-img" style="position:relative"><div class="pkg-badge-top">Beach</div><img src="https://images.unsplash.com/photo-1540202404-a2f29016b523?w=380&q=55&auto=format&fit=crop" alt="Maldives" loading="lazy"/></div><div class="pkg-body"><div class="pkg-name">Maldives Overwater Bliss</div><div class="pkg-desc">Luxury water villa stay with snorkeling, sunset cruises, and spa treatments included.</div><div class="pkg-includes"><span class="pkg-tag">✈ Flight</span><span class="pkg-tag">🏨 Hotel</span><span class="pkg-tag">🤿 Activities</span><span class="pkg-tag">🍽️ Meals</span></div><div class="pkg-footer"><div class="pkg-price">₹1,24,999 <span>per person</span></div><div class="pkg-nights">7 Nights</div></div></div></div>
+  <div class="img-card" data-cat="city" onclick="show404Page()"><div class="img-card-img" style="position:relative"><div class="pkg-badge-top">City Break</div><img src="https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=380&q=55&auto=format&fit=crop" alt="Tokyo" loading="lazy"/></div><div class="pkg-body"><div class="pkg-name">Tokyo City Explorer</div><div class="pkg-desc">Immerse in Japanese culture — from ancient temples to neon-lit izakayas and bullet trains.</div><div class="pkg-includes"><span class="pkg-tag">✈ Flight</span><span class="pkg-tag">🏨 Hotel</span><span class="pkg-tag">🚅 Rail Pass</span></div><div class="pkg-footer"><div class="pkg-price">₹98,500 <span>per person</span></div><div class="pkg-nights">8 Nights</div></div></div></div>
+  <div class="img-card" data-cat="adventure" onclick="show404Page()"><div class="img-card-img" style="position:relative"><div class="pkg-badge-top">Adventure</div><img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=380&q=55&auto=format&fit=crop" alt="Queenstown" loading="lazy"/></div><div class="pkg-body"><div class="pkg-name">Queenstown Adventure</div><div class="pkg-desc">Bungee jumping, skydiving, and glacier hikes in the adventure capital of the world.</div><div class="pkg-includes"><span class="pkg-tag">✈ Flight</span><span class="pkg-tag">🏨 Hotel</span><span class="pkg-tag">🪂 Activities</span></div><div class="pkg-footer"><div class="pkg-price">₹1,42,000 <span>per person</span></div><div class="pkg-nights">6 Nights</div></div></div></div>
+  <div class="img-card" data-cat="luxury" onclick="show404Page()"><div class="img-card-img" style="position:relative"><div class="pkg-badge-top">Luxury</div><img src="https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=380&q=55&auto=format&fit=crop" alt="Santorini" loading="lazy"/></div><div class="pkg-body"><div class="pkg-name">Santorini Luxury Escape</div><div class="pkg-desc">Clifftop suites, private yacht days, and Aegean sunsets in iconic Oia village.</div><div class="pkg-includes"><span class="pkg-tag">✈ Business</span><span class="pkg-tag">🏨 Suite</span><span class="pkg-tag">⛵ Yacht</span></div><div class="pkg-footer"><div class="pkg-price">₹2,18,000 <span>per person</span></div><div class="pkg-nights">5 Nights</div></div></div></div>
+  <div class="img-card" data-cat="culture" onclick="show404Page()"><div class="img-card-img" style="position:relative"><div class="pkg-badge-top">Culture</div><img src="https://images.unsplash.com/photo-1529154036614-a60975f5c760?w=380&q=55&auto=format&fit=crop" alt="Rome" loading="lazy"/></div><div class="pkg-body"><div class="pkg-name">Rome &amp; Amalfi Discovery</div><div class="pkg-desc">Vatican tours, colosseum visits, and cliffside drives along the stunning Amalfi coast.</div><div class="pkg-includes"><span class="pkg-tag">✈ Flight</span><span class="pkg-tag">🏨 Hotel</span><span class="pkg-tag">🎫 Tours</span></div><div class="pkg-footer"><div class="pkg-price">₹1,08,000 <span>per person</span></div><div class="pkg-nights">9 Nights</div></div></div></div>
+  <div class="img-card" data-cat="beach" onclick="show404Page()"><div class="img-card-img" style="position:relative"><div class="pkg-badge-top">Beach</div><img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=380&q=55&auto=format&fit=crop" alt="Bali" loading="lazy"/></div><div class="pkg-body"><div class="pkg-name">Bali Serenity</div><div class="pkg-desc">Rice terraces, temple ceremonies, rooftop infinity pools, and world-class surf beaches.</div><div class="pkg-includes"><span class="pkg-tag">✈ Flight</span><span class="pkg-tag">🏨 Villa</span><span class="pkg-tag">🧘 Spa</span></div><div class="pkg-footer"><div class="pkg-price">₹68,000 <span>per person</span></div><div class="pkg-nights">7 Nights</div></div></div></div>
+</div>
+<!-- ════ FOOTER ════ -->
+<footer class="mega-footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="index.html" style="text-decoration:none">
+        <h2>✈ Stackly Airlines</h2>
+      </a>
+      <p>Premium airline experiences crafted for modern travelers. Explore luxury journeys, smart travel technology, and unforgettable adventures.</p>
+      <div class="social-row">
+       <!---- <div class="social-circle">📘</div> -->
+        <div class="social-circle" data-404>📸</div>
+        <div class="social-circle" data-404>▶</div>
+        <div class="social-circle" data-404>𝕏</div>
+       <!---- <div class="social-circle" data-404>📝</div>-->
+      </div>
+    </div>
+    <div class="footer-links-col">
+      <h3>Company</h3>
+      <a href="about.html">About Us</a>
+      <a href="404.html">Careers</a>
+      <a href="404.html">Investors</a>
+      <a href="404.html">Newsroom</a>
+    </div>
+    <div class="footer-links-col">
+      <h3>Travel</h3>
+        <a href="index.html">Flights</a>
+        <a href="hotels.html">Hotels</a>
+        <a href="packages.html">Packages</a>
+        <a href="deals.html">Deals</a>
+    </div>
+    <div class="footer-links-col">
+      <h3>Support</h3>
+      <a href="contact.html">Help Center</a>
+      <a href="404.html">Refund Policy</a>
+      <a href="404.html">Travel Insurance</a>
+      <a href="contact.html">Customer Care</a>
+    </div>
+    <div class="newsletter-box">
+      <h3>Join Newsletter</h3>
+      <p>Receive exclusive offers and premium travel updates.</p>
+      <div class="newsletter-input">
+        <input type="email" placeholder="Enter your email">
+        <button onclick="show404Page()">Subscribe</button>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 Stackly Airlines — Premium Luxury Airline Experience</p>
+  </div>
+</footer>
+<script src="main.js"></script>
+<script src="navigation.js"></script>
+<script src="404.js"></script>
+<script src="utils.js"></script>
+</body>
+</html>

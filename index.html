@@ -1,0 +1,323 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stackly Airlines — Book Your Journey</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="animations.css">
+<link rel="stylesheet" href="responsive.css">
+</head>
+<body>
+<!-- ════ NAVBAR ════ -->
+<nav>
+  <a class="logo" href="index.html" aria-label="Stackly Airlines Home">
+    <svg width="150" height="36" viewBox="0 0 150 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <text x="4" y="26" font-family="Georgia,serif" font-size="22" font-weight="700" fill="#c9a84c" letter-spacing="-0.5">✈ Stackly</text>
+    </svg>
+  </a>
+  <ul class="nav-links">
+    <li><a id="nav-flights"  href="index.html">Flights</a></li>
+    <li><a id="nav-hotels"   href="hotels.html">Hotels</a></li>
+    <li><a id="nav-packages" href="packages.html">Packages</a></li>
+    <li><a id="nav-mytrips"  href="mytrips.html">My Trips</a></li>
+    <li><a id="nav-deals"    href="deals.html">Deals</a></li>
+    <li><a id="nav-Blog"     href="Blog.html">Blog</a></li>
+    <li><a id="nav-about"    href="about.html">About</a></li>
+    <li><a id="nav-contact"  href="contact.html">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="user-menu-wrap" id="userMenuWrap">
+      <button class="nav-cta" id="signInBtn" onclick="openModal()">Sign In</button>
+      <button class="nav-cta signed-in" id="userBtn" style="display:none" onclick="toggleUserMenu()">
+        <span id="userInitials">A</span> Account ▾
+      </button>
+      <div class="user-dropdown" id="userDropdown">
+        <div class="user-info">
+          <div class="user-name"  id="ddName">—</div>
+          <div class="user-email" id="ddEmail">—</div>
+          <div class="user-miles">✦ <span id="ddMiles">0</span> Miles</div>
+        </div>
+        <a class="dropdown-item" href="mytrips.html">✈ My Trips</a>
+        <button class="dropdown-item" onclick="showToast('Profile coming soon!','⚙️')">⚙️ Profile</button>
+        <button class="dropdown-item" onclick="showToast('Miles dashboard coming soon!','🏆')">🏆 Miles</button>
+        <button class="dropdown-item danger" onclick="signOut()">Sign Out</button>
+      </div>
+    </div>
+    <button class="hamburger" id="hamburger" onclick="toggleMobileMenu()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ════ MOBILE MENU ════ -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html"    onclick="closeMobileMenu()">✈ Flights</a>
+  <a href="hotels.html"   onclick="closeMobileMenu()">🏨 Hotels</a>
+  <a href="packages.html" onclick="closeMobileMenu()">🧳 Packages</a>
+  <a href="mytrips.html"  onclick="closeMobileMenu()">📋 My Trips</a>
+  <a href="deals.html"    onclick="closeMobileMenu()">🔥 Deals</a>
+  <a href="about.html"    onclick="closeMobileMenu()">🌐 About</a>
+  <a href="contact.html"  onclick="closeMobileMenu()">📞 Contact</a>
+  <a class="mob-cta" onclick="openModal();closeMobileMenu()" id="mobSignIn">Sign In</a>
+</div>
+
+<a class="home-float-btn" href="index.html" title="Go Home">⌂</a>
+<div class="toast" id="toast"><span class="toast-icon" id="toastIcon">✓</span><span class="toast-msg" id="toastMsg">Done!</span></div>
+<!-- ════ SIGN IN MODAL ════ -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-logo">✈ Stackly</div>
+    <h2 id="modalTitle">Welcome back</h2>
+    <p id="modalSubtitle">Sign in to access your trips and miles</p>
+    <div class="modal-tabs">
+      <button class="modal-tab active" id="signinTab" onclick="switchAuthTab('signin')">Sign In</button>
+      <button class="modal-tab"        id="signupTab" onclick="switchAuthTab('signup')">Create Account</button>
+    </div>
+    <div id="modalError"      class="modal-error"></div>
+    <div id="modalSuccessMsg" class="modal-success-msg"></div>
+    <div id="signinForm">
+      <div class="form-field"><label>Email</label><input type="email" id="loginEmail" placeholder="you@example.com"/></div>
+      <div class="form-field"><label>Password</label><input type="password" id="loginPass" placeholder="••••••••"/></div>
+
+      <div class="form-field"><label>Role field</label>
+        <select id="Rolefield">
+          <option value="">Select a Rolefield...</option>
+          <option>Flights</option>
+          <option>Hotels</option>
+          <option>Packages</option>
+          <option>My Trips</option>
+          <option>Deals</option>
+          <option>About</option>
+          <option>Contact</option>
+          
+        </select>
+      </div>
+
+
+
+
+
+      <button class="modal-submit" onclick="doSignIn()">Sign In →</button>
+      <!-- ════<div class="modal-divider">— or continue with —</div>
+          <div class="social-btns">
+        <button class="social-btn" onclick="socialSignIn('Google')">🌐 Google</button>
+        <button class="social-btn" onclick="socialSignIn('Apple')">🍎 Apple</button>
+      </div>════ -->
+    </div>
+    <div id="signupForm" style="display:none">
+      <div class="form-field"><label>Full Name</label><input type="text" id="regName" placeholder="Priya Sharma"/></div>
+      <div class="form-field"><label>Email</label><input type="email" id="regEmail" placeholder="you@example.com"/></div>
+      <div class="form-field"><label>Password</label><input type="password" id="regPass" placeholder="Min. 8 characters"/></div>
+      <button class="modal-submit" onclick="doSignUp()">Create Account →</button>
+    </div>
+  </div>
+</div>
+<!-- ════ 404 OVERLAY ════ -->
+<div class="error-404-overlay" id="error404Overlay">
+  <div class="error-404-box">
+    <div class="error-404-num">404</div>
+    <div class="error-404-subtitle">Feature Unavailable</div>
+    <div class="error-404-title">Page Not Found</div>
+    <div class="error-404-desc">Oops! This feature is currently unavailable.<br>Head back and explore what's ready for you.</div>
+    <button class="error-404-btn" id="error404GoHome">⌂ Go Home</button>
+  </div>
+</div>
+<!-- ════ FLIGHTS PAGE ════ -->
+<section class="ultra-hero">
+  <div class="floating-orb orb1"></div>
+  <div class="floating-orb orb2"></div>
+  <div class="floating-orb orb3"></div>
+  <div class="hero-content-wrap">
+    <div class="hero-left scroll-reveal active">
+      <div class="premium-badge">✦ World's Most Premium Airline Experience</div>
+      <h1>Experience the Future of <span>Luxury Air Travel</span></h1>
+      <p>Fly across 120+ countries with AI-powered booking, luxury lounges, premium hospitality, smart travel assistance, and unforgettable journeys.</p>
+      <div class="hero-stats">
+        <div class="stat-card"><h2>500+</h2><span>Global Routes</span></div>
+        <div class="stat-card"><h2>15M+</h2><span>Happy Travelers</span></div>
+        <div class="stat-card"><h2>4.9★</h2><span>Customer Rating</span></div>
+      </div>
+      <div class="hero-btns">
+        <button class="search-btn" onclick="document.getElementById('from').focus()">Search Flights</button>
+        <a class="glass-btn" href="about.html">Our Story →</a>
+      </div>
+    </div>
+    <div class="hero-right scroll-reveal active">
+      <div class="luxury-card">
+        <img src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=900&q=80&auto=format&fit=crop" alt="Luxury Flight" loading="eager">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BOOKING CARD -->
+<div class="booking-wrap">
+  <div class="booking-card">
+    <div class="trip-tabs">
+      <button class="tab-btn active" onclick="setTab(this,'Round Trip')">Round Trip</button>
+      <button class="tab-btn" onclick="setTab(this,'One Way')">One Way</button>
+      <button class="tab-btn" onclick="setTab(this,'Multi-city')">Multi-city</button>
+    </div>
+    <div class="field-row">
+      <div class="field-group"><label>From</label><input type="text" id="from" placeholder="City or airport"/></div>
+      <button class="swap-btn" onclick="swapCities()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+          <path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/>
+        </svg>
+      </button>
+      <div class="field-group"><label>To</label><input type="text" id="to" placeholder="City or airport"/></div>
+    </div>
+    <div class="search-grid">
+      <div class="field-group"><label>Departure</label><input type="date" id="dep"/></div>
+      <div class="field-group" id="return-field"><label>Return</label><input type="date" id="ret"/></div>
+      <div class="field-group"><label>Passengers</label>
+        <select>
+          <option>1 Adult</option><option>2 Adults</option>
+          <option>2 Adults, 1 Child</option><option>2 Adults, 2 Children</option>
+        </select>
+      </div>
+      <div class="field-group" style="align-self:flex-end">
+        <button class="search-btn" onclick="show404Page()">🔍 Search</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="results-panel" id="resultsPanel">
+  <h2 class="results-title">Flights from <span id="resFrom">—</span> to <span id="resTo">—</span></h2>
+  <div class="filters-bar">
+    <button class="filter-chip on" onclick="toggleChip(this)">All flights</button>
+    <button class="filter-chip" onclick="toggleChip(this)">Direct only</button>
+    <button class="filter-chip" onclick="toggleChip(this)">Under ₹8,000</button>
+    <button class="filter-chip" onclick="toggleChip(this)">Morning departure</button>
+  </div>
+  <div id="flightResults"></div>
+</div>
+
+<!-- FEATURES -->
+<div class="features">
+  <div class="feature-item"><div class="feature-icon">🛡️</div><h3>Flexible Booking</h3><p>Change or cancel up to 24 hours before departure with no penalty fees.</p></div>
+  <div class="feature-item"><div class="feature-icon">💺</div><h3>Seat Selection</h3><p>Choose your perfect seat from our detailed cabin map during booking.</p></div>
+  <div class="feature-item"><div class="feature-icon">🍽️</div><h3>In-flight Dining</h3><p>Curated menus by Michelin-starred chefs on all long-haul routes.</p></div>
+  <div class="feature-item"><div class="feature-icon">🏆</div><h3>Stackly Miles</h3><p>Earn miles on every flight. Redeem for upgrades, flights, and more.</p></div>
+</div>
+
+<!-- POPULAR ROUTES -->
+<section class="section">
+  <div class="section-header">
+    <h2 class="section-title">Popular <span>Routes</span></h2>
+    <button class="see-all" onclick="showToast('All routes coming soon!','🌍')">View all routes →</button>
+  </div>
+  <div class="routes-grid">
+    <div class="route-card" onclick="fillRoute('BLR','DXB')">
+      <div class="route-img"><img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=380&q=55&auto=format&fit=crop" alt="Dubai" loading="lazy"/><div class="route-img-overlay"></div><div class="route-badge">Trending</div></div>
+      <div class="route-body"><div class="route-cities"><span class="city-code">BLR</span><span class="route-arrow">→</span><span class="city-code">DXB</span></div><div class="route-name">Bengaluru → Dubai</div><div class="route-footer"><div class="route-price">₹6,499 <span>/ person</span></div><div class="route-duration">3h 45m</div></div></div>
+    </div>
+    <div class="route-card" onclick="fillRoute('DEL','LHR')">
+      <div class="route-img"><img src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=380&q=55&auto=format&fit=crop" alt="London" loading="lazy"/><div class="route-img-overlay"></div><div class="route-badge">Best Value</div></div>
+      <div class="route-body"><div class="route-cities"><span class="city-code">DEL</span><span class="route-arrow">→</span><span class="city-code">LHR</span></div><div class="route-name">Delhi → London</div><div class="route-footer"><div class="route-price">₹38,200 <span>/ person</span></div><div class="route-duration">9h 10m</div></div></div>
+    </div>
+    <div class="route-card" onclick="fillRoute('BOM','SIN')">
+      <div class="route-img"><img src="https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=380&q=55&auto=format&fit=crop" alt="Singapore" loading="lazy"/><div class="route-img-overlay"></div><div class="route-badge">Popular</div></div>
+      <div class="route-body"><div class="route-cities"><span class="city-code">BOM</span><span class="route-arrow">→</span><span class="city-code">SIN</span></div><div class="route-name">Mumbai → Singapore</div><div class="route-footer"><div class="route-price">₹12,800 <span>/ person</span></div><div class="route-duration">5h 30m</div></div></div>
+    </div>
+    <div class="route-card" onclick="fillRoute('MAA','JFK')">
+      <div class="route-img"><img src="https://images.unsplash.com/photo-1485871981521-5b1fd3805eee?w=380&q=55&auto=format&fit=crop" alt="New York" loading="lazy"/><div class="route-img-overlay"></div></div>
+      <div class="route-body"><div class="route-cities"><span class="city-code">MAA</span><span class="route-arrow">→</span><span class="city-code">JFK</span></div><div class="route-name">Chennai → New York</div><div class="route-footer"><div class="route-price">₹52,400 <span>/ person</span></div><div class="route-duration">18h 20m</div></div></div>
+    </div>
+    <div class="route-card" onclick="fillRoute('BLR','SYD')">
+      <div class="route-img"><img src="https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?w=380&q=55&auto=format&fit=crop" alt="Sydney" loading="lazy"/><div class="route-img-overlay"></div><div class="route-badge">New route</div></div>
+      <div class="route-body"><div class="route-cities"><span class="city-code">BLR</span><span class="route-arrow">→</span><span class="city-code">SYD</span></div><div class="route-name">Bengaluru → Sydney</div><div class="route-footer"><div class="route-price">₹48,900 <span>/ person</span></div><div class="route-duration">13h 50m</div></div></div>
+    </div>
+    <div class="route-card" onclick="fillRoute('HYD','CDG')">
+      <div class="route-img"><img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=380&q=55&auto=format&fit=crop" alt="Paris" loading="lazy"/><div class="route-img-overlay"></div></div>
+      <div class="route-body"><div class="route-cities"><span class="city-code">HYD</span><span class="route-arrow">→</span><span class="city-code">CDG</span></div><div class="route-name">Hyderabad → Paris</div><div class="route-footer"><div class="route-price">₹41,700 <span>/ person</span></div><div class="route-duration">10h 05m</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- DEALS STRIP -->
+<section class="section" style="padding-top:0">
+  <div class="section-header">
+    <h2 class="section-title">Hot <span>Deals</span></h2>
+    <a class="see-all" href="deals.html">All promotions →</a>
+  </div>
+  <div class="deals-grid">
+    <div class="deal-main">
+      <div class="deal-tag">✦ Flash Sale — 48 Hours Only</div>
+      <h2>30% Off Business Class to Europe</h2>
+      <p>Fly in unparalleled comfort. Available on select routes from major Indian cities.</p>
+      <div style="display:flex;gap:2rem;margin-bottom:1.5rem">
+        <div><div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:4px">Starting from</div><div style="font-size:1.8rem;font-weight:700;color:var(--gold)">₹89,999</div></div>
+        <div><div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:4px">Travel window</div><div style="font-size:1rem;font-weight:600">Jun – Sep 2026</div></div>
+      </div>
+      <a class="deal-btn" href="deals.html">Grab This Deal →</a>
+    </div>
+    <div class="deal-side">
+      <div class="deal-small" onclick="showToast('Deal added!','✈')"><div class="deal-small-price">₹3,999</div><div class="deal-small-route">BLR → GOI — Weekend Escape</div><div class="deal-small-info">Direct · 1h 10m · Economy</div></div>
+      <div class="deal-small" onclick="showToast('Deal added!','✈')"><div class="deal-small-price">₹9,299</div><div class="deal-small-route">DEL → CMB — Island Getaway</div><div class="deal-small-info">Direct · 3h 40m · Economy</div></div>
+      <div class="deal-small" onclick="showToast('Deal added!','✈')"><div class="deal-small-price">₹22,100</div><div class="deal-small-route">BOM → BKK — Southeast Asia</div><div class="deal-small-info">1 stop · 6h 20m · Economy</div></div>
+    </div>
+  </div>
+</section>
+<!-- ════ FOOTER ════ -->
+<footer class="mega-footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="index.html" style="text-decoration:none">
+        <h2>✈ Stackly Airlines</h2>
+      </a>
+      <p>Premium airline experiences crafted for modern travelers. Explore luxury journeys, smart travel technology, and unforgettable adventures.</p>
+      <div class="social-row">
+        <!--<div class="social-circle">📘</div>--->
+        <div class="social-circle" data-404>📸</div>
+        <div class="social-circle" data-404>▶</div>
+        <div class="social-circle" data-404>𝕏</div>
+        <!--<div class="social-circle" data-404>📝</div>--->
+      </div>
+    </div>
+    <div class="footer-links-col">
+      <h3>Company</h3>
+      <a href="about.html">About Us</a>
+      <a href="404.html">Careers</a>
+      <a href="404.html">Investors</a>
+      <a href="404.html">Newsroom</a>
+    </div>
+    <div class="footer-links-col">
+      <h3>Travel</h3>
+        <a href="index.html">Flights</a>
+        <a href="hotels.html">Hotels</a>
+        <a href="packages.html">Packages</a>
+        <a href="deals.html">Deals</a>
+    </div>
+    <div class="footer-links-col">
+      <h3>Support</h3>
+      <a href="contact.html">Help Center</a>
+      <a href="404.html">Refund Policy</a>
+      <a href="404.html">Travel Insurance</a>
+      <a href="contact.html">Customer Care</a>
+    </div>
+    <div class="newsletter-box">
+      <h3>Join Newsletter</h3>
+      <p>Receive exclusive offers and premium travel updates.</p>
+      <div class="newsletter-input">
+        <input type="email" placeholder="Enter your email">
+        <button onclick="show404Page()">Subscribe</button>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 Stackly Airlines — Premium Luxury Airline Experience</p>
+  </div>
+</footer>
+<script src="main.js"></script>
+<script src="navigation.js"></script>
+<script src="404.js"></script>
+<script src="utils.js"></script>
+</body>
+</html>

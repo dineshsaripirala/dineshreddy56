@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stackly Airlines &mdash; Travel Blog</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="animations.css">
+<link rel="stylesheet" href="responsive.css">
+<style>
+
+:root{--gold:#c9a84c;--gold-lt:#e8c97a;--bg:#0a0a0f;--bg2:#111118;--bg3:#16161f;--border:rgba(201,168,76,.15);--text:#e8e8f0;--text-muted:#888;--radius:16px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
+img{max-width:100%}
+a{color:inherit;text-decoration:none}
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 3rem;height:70px;background:rgba(10,10,15,.92);border-bottom:1px solid var(--border);backdrop-filter:blur(20px)}
+.logo{text-decoration:none}
+.nav-links{list-style:none;display:flex;gap:2rem}
+.nav-links a{color:var(--text-muted);font-size:.9rem;transition:color .2s}
+.nav-links a:hover,.nav-links a.active-link{color:var(--gold)}
+.nav-right{display:flex;align-items:center;gap:1rem}
+.nav-cta{background:var(--gold);color:#0a0a0f;border:none;border-radius:100px;padding:8px 22px;font-weight:700;font-size:.88rem;cursor:pointer;transition:opacity .2s;font-family:inherit}
+.nav-cta:hover{opacity:.85}
+.nav-cta.signed-in{background:rgba(201,168,76,.15);color:var(--gold);border:1px solid var(--border)}
+.user-menu-wrap{position:relative}
+.user-dropdown{position:absolute;top:calc(100% + 12px);right:0;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;min-width:220px;display:none;z-index:2000;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.user-dropdown.open{display:block}
+.user-info{margin-bottom:.75rem;padding-bottom:.75rem;border-bottom:1px solid var(--border)}
+.user-name{font-weight:600;margin-bottom:2px}
+.user-email{font-size:.82rem;color:var(--text-muted);margin-bottom:4px}
+.user-miles{font-size:.82rem;color:var(--gold)}
+.dropdown-item{display:block;width:100%;text-align:left;background:none;border:none;padding:9px 0;color:var(--text);font-family:inherit;font-size:.88rem;cursor:pointer;transition:color .2s}
+.dropdown-item:hover{color:var(--gold)}
+.dropdown-item.danger{color:#e74c3c}
+.hamburger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:4px}
+.hamburger span{width:22px;height:2px;background:var(--text);border-radius:2px;transition:.3s}
+.mobile-menu{display:none;flex-direction:column;background:var(--bg2);border-bottom:1px solid var(--border);padding:1rem 2rem;gap:.5rem;position:fixed;top:70px;left:0;right:0;z-index:999}
+.mobile-menu.open{display:flex}
+.mobile-menu a{color:var(--text-muted);padding:.5rem 0;font-size:.95rem;transition:color .2s}
+.mobile-menu a:hover{color:var(--gold)}
+.mob-cta{background:var(--gold);color:#0a0a0f;border:none;border-radius:100px;padding:10px 24px;font-weight:700;font-size:.9rem;cursor:pointer;margin-top:.5rem;text-align:center;font-family:inherit}
+/* TOAST */
+.home-float-btn{position:fixed;bottom:2rem;right:2rem;z-index:500;width:44px;height:44px;border-radius:50%;background:var(--gold);color:#0a0a0f;font-size:1.2rem;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(201,168,76,.4);transition:transform .2s}
+.home-float-btn:hover{transform:scale(1.1)}
+.toast{position:fixed;bottom:5rem;left:50%;transform:translateX(-50%) translateY(30px);background:var(--bg2);border:1px solid var(--border);border-radius:100px;padding:10px 24px;display:flex;align-items:center;gap:.6rem;font-size:.9rem;opacity:0;z-index:9999;transition:opacity .3s,transform .3s;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:8000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;padding:1rem}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:2.5rem;max-width:440px;width:100%;position:relative;max-height:90vh;overflow-y:auto}
+.modal-close{position:absolute;top:1rem;right:1rem;background:var(--bg3);border:1px solid var(--border);border-radius:50%;width:32px;height:32px;color:var(--text);cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center}
+.modal-logo{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--gold);margin-bottom:1rem}
+.modal h2{font-family:'Playfair Display',serif;font-size:1.5rem;margin-bottom:.4rem}
+.modal p{color:var(--text-muted);font-size:.9rem;margin-bottom:1.2rem}
+.modal-tabs{display:flex;gap:.5rem;margin-bottom:1.2rem;background:var(--bg3);border-radius:100px;padding:4px}
+.modal-tab{flex:1;background:none;border:none;border-radius:100px;padding:8px;color:var(--text-muted);font-family:inherit;font-size:.88rem;cursor:pointer;transition:.2s}
+.modal-tab.active{background:var(--gold);color:#0a0a0f;font-weight:700}
+.modal-error{color:#e74c3c;font-size:.85rem;margin-bottom:.5rem;min-height:1.2rem}
+.modal-success-msg{color:#2ecc71;font-size:.85rem;margin-bottom:.5rem;min-height:1.2rem}
+.form-field{margin-bottom:1rem}
+.form-field label{display:block;font-size:.82rem;color:var(--text-muted);margin-bottom:5px}
+.form-field input,.form-field select{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:var(--text);font-family:inherit;font-size:.9rem;outline:none;transition:border-color .25s}
+.form-field input:focus,.form-field select:focus{border-color:var(--gold)}
+.modal-submit{width:100%;background:var(--gold);color:#0a0a0f;border:none;border-radius:100px;padding:13px;font-weight:700;font-size:.95rem;cursor:pointer;margin-top:.5rem;transition:opacity .2s;font-family:inherit}
+.modal-submit:hover{opacity:.85}
+.modal-divider{text-align:center;color:var(--text-muted);font-size:.82rem;margin:1rem 0}
+.social-btns{display:flex;gap:.75rem}
+.social-btn{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:100px;padding:10px;font-family:inherit;font-size:.88rem;color:var(--text);cursor:pointer;transition:border-color .2s}
+.social-btn:hover{border-color:var(--gold)}
+/* 404 */
+.error-404-overlay{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:9500;display:none;align-items:center;justify-content:center}
+.error-404-overlay.show{display:flex}
+.error-404-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:3rem;text-align:center;max-width:400px}
+.error-404-num{font-size:5rem;font-weight:700;color:var(--gold);line-height:1}
+.error-404-subtitle{color:var(--text-muted);font-size:.85rem;letter-spacing:.1em;text-transform:uppercase;margin:.5rem 0}
+.error-404-title{font-family:'Playfair Display',serif;font-size:1.6rem;margin-bottom:.75rem}
+.error-404-desc{color:var(--text-muted);font-size:.9rem;line-height:1.6;margin-bottom:1.5rem}
+.error-404-btn{background:var(--gold);color:#0a0a0f;border:none;border-radius:100px;padding:12px 30px;font-weight:700;cursor:pointer;font-size:.95rem;font-family:inherit}
+/* FOOTER */
+.mega-footer{background:var(--bg2);border-top:1px solid var(--border);padding:4rem 3rem 2rem}
+.footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1.6fr;gap:3rem;margin-bottom:3rem}
+.footer-brand h2{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--gold);margin-bottom:.75rem}
+.footer-brand p{color:var(--text-muted);font-size:.88rem;line-height:1.7;margin-bottom:1.2rem}
+.social-row{display:flex;gap:.6rem}
+.social-circle{width:34px;height:34px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.9rem;cursor:pointer;transition:border-color .2s}
+.social-circle:hover{border-color:var(--gold)}
+.footer-links-col h3{color:var(--gold);font-size:.85rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:1rem}
+.footer-links-col a{display:block;color:var(--text-muted);font-size:.88rem;margin-bottom:.6rem;transition:color .2s}
+.footer-links-col a:hover{color:var(--gold)}
+.newsletter-box h3{color:var(--gold);font-size:.85rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.75rem}
+.newsletter-box p{color:var(--text-muted);font-size:.88rem;line-height:1.6;margin-bottom:1rem}
+.newsletter-input{display:flex;gap:.5rem;flex-wrap:wrap}
+.newsletter-input input{flex:1;min-width:140px;background:var(--bg3);border:1px solid var(--border);border-radius:100px;padding:10px 16px;color:var(--text);font-family:inherit;font-size:.85rem;outline:none;transition:border-color .25s}
+.newsletter-input input:focus{border-color:var(--gold)}
+.newsletter-input button{background:var(--gold);color:#0a0a0f;border:none;border-radius:100px;padding:10px 18px;font-weight:700;font-size:.85rem;cursor:pointer;font-family:inherit}
+.footer-bottom{border-top:1px solid var(--border);padding-top:1.5rem;text-align:center;color:var(--text-muted);font-size:.82rem}
+@media(max-width:900px){.footer-top{grid-template-columns:1fr 1fr}.nav-links,.nav-cta:not(.signed-in){display:none}#signInBtn{display:none}.hamburger{display:flex}}
+@media(max-width:560px){.footer-top{grid-template-columns:1fr}}
+
+
+/* PHOTO STRIP */
+.photo-strip-wrap{max-width:1200px;margin:2.5rem auto 0;padding:0 2rem}
+.photo-strip-title{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--text-muted);margin-bottom:1rem;letter-spacing:.04em}
+.photo-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+@media(max-width:900px){.photo-strip{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:540px){.photo-strip{grid-template-columns:repeat(2,1fr)}}
+.photo-strip-item{position:relative;border-radius:12px;overflow:hidden;cursor:pointer;aspect-ratio:3/4;transition:transform .3s,box-shadow .3s}
+.photo-strip-item:hover{transform:translateY(-5px);box-shadow:0 18px 44px rgba(0,0,0,.55)}
+.photo-strip-item img{width:100%;height:100%;object-fit:cover;transition:transform .4s;display:block}
+.photo-strip-item:hover img{transform:scale(1.08)}
+.photo-strip-item::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.78) 0%,transparent 55%)}
+.photo-strip-label{position:absolute;bottom:10px;left:0;right:0;text-align:center;color:#fff;font-size:.82rem;font-weight:600;letter-spacing:.06em;z-index:1;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+/* HERO */
+.blog-hero{position:relative;min-height:480px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:120px 2rem 80px;text-align:center;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(201,168,76,.12) 0%,transparent 70%)}
+.blog-hero::before{content:'';position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1600&q=65&auto=format&fit=crop') center/cover no-repeat;opacity:.38;pointer-events:none}
+.blog-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(10,10,15,.5) 0%,rgba(10,10,15,.1) 50%,rgba(10,10,15,.88) 100%);pointer-events:none}
+.blog-hero-content{position:relative;z-index:2}
+.blog-hero-badge{display:inline-block;background:rgba(201,168,76,.12);border:1px solid var(--border);border-radius:100px;padding:6px 18px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:1.2rem}
+.blog-hero h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3.6rem);font-weight:700;line-height:1.15;margin-bottom:1rem}
+.blog-hero h1 span{color:var(--gold)}
+.blog-hero p{max-width:560px;margin:0 auto 2rem;color:var(--text-muted);font-size:1.05rem;line-height:1.7}
+/* CONTROLS */
+.blog-controls{max-width:1200px;margin:2rem auto 0;padding:0 2rem 2rem;display:flex;flex-wrap:wrap;gap:1rem;align-items:center}
+.blog-search-wrap{flex:1;min-width:220px;position:relative}
+.blog-search-wrap input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:100px;padding:12px 20px 12px 44px;color:var(--text);font-size:.95rem;font-family:inherit;outline:none;transition:border-color .25s}
+.blog-search-wrap input:focus{border-color:var(--gold)}
+.srch-icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--text-muted);pointer-events:none}
+.blog-filter-chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.blog-chip{background:var(--bg3);border:1px solid var(--border);border-radius:100px;padding:8px 18px;color:var(--text-muted);font-size:.85rem;font-family:inherit;cursor:pointer;transition:all .22s}
+.blog-chip:hover,.blog-chip.active{background:rgba(201,168,76,.15);border-color:var(--gold);color:var(--gold)}
+/* GRID */
+.blog-section{max-width:1200px;margin:0 auto;padding:0 2rem 5rem}
+.blog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:1.8rem}
+.blog-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:transform .3s,border-color .3s,box-shadow .3s;display:flex;flex-direction:column}
+.blog-card:hover{transform:translateY(-6px);border-color:rgba(201,168,76,.4);box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.blog-card-img-wrap{overflow:hidden;position:relative}
+.blog-card-img{width:100%;height:200px;object-fit:cover;display:block;transition:transform .4s}
+.blog-card:hover .blog-card-img{transform:scale(1.04)}
+.blog-card-badge{position:absolute;top:12px;left:12px;background:var(--gold);color:#0a0a0f;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:100px}
+.blog-card-body{padding:1.4rem;flex:1;display:flex;flex-direction:column}
+.blog-card-meta{display:flex;align-items:center;gap:.6rem;font-size:.78rem;color:var(--text-muted);margin-bottom:.75rem}
+.blog-card-meta .dot{width:3px;height:3px;background:var(--text-muted);border-radius:50%}
+.blog-card-title{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:600;line-height:1.4;margin-bottom:.7rem;color:var(--text)}
+.blog-card-excerpt{font-size:.88rem;color:var(--text-muted);line-height:1.65;flex:1}
+.blog-card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--border)}
+.blog-card-author{display:flex;align-items:center;gap:.55rem;font-size:.82rem}
+.author-avatar{width:28px;height:28px;border-radius:50%;overflow:hidden;flex-shrink:0;border:1px solid var(--border)}
+.author-avatar img{width:100%;height:100%;object-fit:cover}
+.blog-read-btn{font-size:.8rem;color:var(--gold);font-weight:600;transition:gap .2s;display:flex;align-items:center;gap:4px}
+.blog-card:hover .blog-read-btn{gap:8px}
+.blog-featured{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}
+@media(max-width:700px){.blog-featured{grid-template-columns:1fr}}
+.blog-featured .blog-card-img-wrap{height:auto}
+.blog-featured .blog-card-img{height:100%;min-height:260px}
+.blog-featured .blog-card-body{padding:2rem}
+.blog-featured .blog-card-title{font-size:1.5rem}
+.no-results{text-align:center;padding:4rem 1rem;color:var(--text-muted);display:none}
+.no-results .nr-icon{font-size:2.5rem;margin-bottom:1rem}
+.load-more-wrap{text-align:center;margin-top:2.5rem}
+.load-more-btn{background:transparent;border:1px solid var(--border);border-radius:100px;padding:12px 36px;color:var(--text-muted);font-size:.9rem;font-family:inherit;cursor:pointer;transition:all .25s}
+.load-more-btn:hover{border-color:var(--gold);color:var(--gold)}
+/* NEWSLETTER */
+.blog-newsletter{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:2.5rem;text-align:center;max-width:1200px;margin:0 auto 4rem}
+.blog-newsletter h3{font-family:'Playfair Display',serif;font-size:1.5rem;margin-bottom:.5rem}
+.blog-newsletter p{color:var(--text-muted);margin-bottom:1.5rem;font-size:.95rem}
+.blog-nl-row{display:flex;gap:.75rem;max-width:440px;margin:0 auto;flex-wrap:wrap;justify-content:center}
+.blog-nl-row input{flex:1;min-width:200px;background:var(--bg3);border:1px solid var(--border);border-radius:100px;padding:12px 20px;color:var(--text);font-size:.9rem;font-family:inherit;outline:none;transition:border-color .25s}
+.blog-nl-row input:focus{border-color:var(--gold)}
+.blog-nl-btn{background:var(--gold);color:#0a0a0f;border:none;border-radius:100px;padding:12px 26px;font-weight:700;font-size:.9rem;cursor:pointer;font-family:inherit}
+@media(max-width:640px){.blog-grid{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<nav>
+  <a class="logo" href="index.html" aria-label="Stackly Airlines Home">
+    <svg width="150" height="36" viewBox="0 0 150 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <text x="4" y="26" font-family="Georgia,serif" font-size="22" font-weight="700" fill="#c9a84c" letter-spacing="-0.5">&#9992; Stackly</text>
+    </svg>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html">Flights</a></li>
+    <li><a href="hotels.html">Hotels</a></li>
+    <li><a href="packages.html">Packages</a></li>
+    <li><a href="mytrips.html">My Trips</a></li>
+    <li><a href="deals.html">Deals</a></li>
+    <li><a href="blog.html" class="active-link">Blog</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="contact.html">Contact</a></li>
+    
+  </ul>
+  <div class="nav-right">
+    <div class="user-menu-wrap" id="userMenuWrap">
+      <button class="nav-cta" id="signInBtn" onclick="openModal()">Sign In</button>
+      <button class="nav-cta signed-in" id="userBtn" style="display:none" onclick="toggleUserMenu()">
+        <span id="userInitials">A</span> Account &#9660;
+      </button>
+      <div class="user-dropdown" id="userDropdown">
+        <div class="user-info">
+          <div class="user-name" id="ddName">&#8212;</div>
+          <div class="user-email" id="ddEmail">&#8212;</div>
+          <div class="user-miles">&#10022; <span id="ddMiles">0</span> Miles</div>
+        </div>
+        <a class="dropdown-item" href="mytrips.html">&#9992; My Trips</a>
+        <button class="dropdown-item" onclick="showToast('Profile coming soon!','&#9881;')">&#9881; Profile</button>
+        <button class="dropdown-item" onclick="showToast('Miles dashboard coming soon!','&#127942;')">&#127942; Miles</button>
+        <button class="dropdown-item danger" onclick="signOut()">Sign Out</button>
+      </div>
+    </div>
+    <button class="hamburger" id="hamburger" onclick="toggleMobileMenu()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html" onclick="closeMobileMenu()">&#9992; Flights</a>
+  <a href="hotels.html" onclick="closeMobileMenu()">&#127976; Hotels</a>
+  <a href="packages.html" onclick="closeMobileMenu()">&#129523; Packages</a>
+  <a href="mytrips.html" onclick="closeMobileMenu()">&#128203; My Trips</a>
+  <a href="deals.html" onclick="closeMobileMenu()">&#128293; Deals</a>
+  <a href="about.html" onclick="closeMobileMenu()">&#127760; About</a>
+  <a href="contact.html" onclick="closeMobileMenu()">&#128222; Contact</a>
+  <a href="blog.html" onclick="closeMobileMenu()">&#128221; Blog</a>
+  <button class="mob-cta" onclick="openModal();closeMobileMenu()" id="mobSignIn">Sign In</button>
+</div>
+<a class="home-float-btn" href="index.html" title="Go Home">&#8962;</a>
+<div class="toast" id="toast"><span class="toast-icon" id="toastIcon">&#10003;</span><span class="toast-msg" id="toastMsg">Done!</span></div>
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">&#10005;</button>
+    <div class="modal-logo">&#9992; Stackly</div>
+    <h2 id="modalTitle">Welcome back</h2>
+    <p id="modalSubtitle">Sign in to access your trips and miles</p>
+    <div class="modal-tabs">
+      <button class="modal-tab active" id="signinTab" onclick="switchAuthTab('signin')">Sign In</button>
+      <button class="modal-tab" id="signupTab" onclick="switchAuthTab('signup')">Create Account</button>
+    </div>
+    <div id="modalError" class="modal-error"></div>
+    <div id="modalSuccessMsg" class="modal-success-msg"></div>
+    <div id="signinForm">
+      <div class="form-field"><label>Email</label><input type="email" id="loginEmail" placeholder="you@example.com"/></div>
+      <div class="form-field"><label>Password</label><input type="password" id="loginPass" placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;"/></div>
+      <div class="form-field"><label>Role field</label>
+        <select id="Rolefield">
+          <option value="">Select a Rolefield...</option>
+          <option>Flights</option><option>Hotels</option><option>Packages</option>
+          <option>My Trips</option><option>Deals</option><option>About</option><option>Contact</option>
+        </select>
+      </div>
+      <button class="modal-submit" onclick="doSignIn()">Sign In &#8594;</button>
+      <!-- <div class="modal-divider">&#8212; or continue with &#8212;</div>
+      <div class="social-btns">
+        <button class="social-btn" onclick="socialSignIn('Google')">&#127760; Google</button>
+        <button class="social-btn" onclick="socialSignIn('Apple')">&#127822; Apple</button>
+      </div>════ -->
+    </div>
+    <div id="signupForm" style="display:none">
+      <div class="form-field"><label>Full Name</label><input type="text" id="regName" placeholder="Priya Sharma"/></div>
+      <div class="form-field"><label>Email</label><input type="email" id="regEmail" placeholder="you@example.com"/></div>
+      <div class="form-field"><label>Password</label><input type="password" id="regPass" placeholder="Min. 8 characters"/></div>
+      <button class="modal-submit" onclick="doSignUp()">Create Account &#8594;</button>
+    </div>
+  </div>
+</div>
+<div class="error-404-overlay" id="error404Overlay">
+  <div class="error-404-box">
+    <div class="error-404-num">404</div>
+    <div class="error-404-subtitle">Feature Unavailable</div>
+    <div class="error-404-title">Page Not Found</div>
+    <div class="error-404-desc">Oops! This feature is currently unavailable.<br>Head back and explore what's ready for you.</div>
+    <button class="error-404-btn" id="error404GoHome">&#8962; Go Home</button>
+  </div>
+</div>
+
+<!-- HERO -->
+<div style="height:70px"></div>
+<section class="blog-hero">
+  <div class="blog-hero-content">
+    <div class="blog-hero-badge">&#10022; Stackly Travel Journal</div>
+    <h1>Stories from the <span>Sky &amp; Beyond</span></h1>
+    <p>Expert tips, destination guides, travel hacks, and behind-the-scenes stories for the modern luxury traveler.</p>
+  </div>
+</section>
+
+<!-- DESTINATIONS PHOTO STRIP -->
+<div class="photo-strip-wrap">
+  <p class="photo-strip-title">&#10022; Explore by Destination</p>
+  <div class="photo-strip">
+    <div class="photo-strip-item" onclick="filterByDest('Dubai')">
+      <img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=320&q=55&auto=format&fit=crop" alt="Dubai" loading="lazy">
+      <div class="photo-strip-label">Dubai</div>
+    </div>
+    <div class="photo-strip-item" onclick="filterByDest('London')">
+      <img src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=320&q=55&auto=format&fit=crop" alt="London" loading="lazy">
+      <div class="photo-strip-label">London</div>
+    </div>
+    <div class="photo-strip-item" onclick="filterByDest('Singapore')">
+      <img src="https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=320&q=55&auto=format&fit=crop" alt="Singapore" loading="lazy">
+      <div class="photo-strip-label">Singapore</div>
+    </div>
+    <div class="photo-strip-item" onclick="filterByDest('Paris')">
+      <img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=320&q=55&auto=format&fit=crop" alt="Paris" loading="lazy">
+      <div class="photo-strip-label">Paris</div>
+    </div>
+    <div class="photo-strip-item" onclick="filterByDest('Sydney')">
+      <img src="https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?w=320&q=55&auto=format&fit=crop" alt="Sydney" loading="lazy">
+      <div class="photo-strip-label">Sydney</div>
+    </div>
+    <div class="photo-strip-item" onclick="filterByDest('New York')">
+      <img src="https://images.unsplash.com/photo-1485871981521-5b1fd3805eee?w=320&q=55&auto=format&fit=crop" alt="New York" loading="lazy">
+      <div class="photo-strip-label">New York</div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTROLS -->
+<div class="blog-controls">
+  <div class="blog-search-wrap">
+    <span class="srch-icon">&#128269;</span>
+    <input type="text" id="blogSearch" placeholder="Search articles&hellip;" oninput="filterBlog()">
+  </div>
+  <div class="blog-filter-chips">
+    <button class="blog-chip active" data-cat="All" onclick="setCategory(this)">All</button>
+    <button class="blog-chip" data-cat="Destinations" onclick="setCategory(this)">Destinations</button>
+    <button class="blog-chip" data-cat="Tips" onclick="setCategory(this)">Travel Tips</button>
+    <button class="blog-chip" data-cat="Luxury" onclick="setCategory(this)">Luxury</button>
+    <button class="blog-chip" data-cat="Food" onclick="setCategory(this)">Food &amp; Dining</button>
+    <button class="blog-chip" data-cat="News" onclick="setCategory(this)">Airline News</button>
+  </div>
+</div>
+
+<!-- GRID -->
+<div class="blog-section">
+  <div class="blog-grid" id="blogGrid"></div>
+  <div class="no-results" id="noResults"><div class="nr-icon">&#128269;</div>No articles found. Try a different search or category.</div>
+  <div class="load-more-wrap" id="loadMoreWrap" style="display:none">
+    <button class="load-more-btn" onclick="loadMore()">Load more articles &darr;</button>
+  </div>
+</div>
+
+<!-- NEWSLETTER -->
+<div class="blog-newsletter">
+  <h3>&#10022; Travel Stories in Your Inbox</h3>
+  <p>Subscribe for weekly destination guides, exclusive deals, and premium travel inspiration.</p>
+  <div class="blog-nl-row">
+    <input type="email" id="nlEmail" placeholder="your@email.com">
+    <button class="blog-nl-btn" onclick="subscribeNewsletter()">Subscribe &rarr;</button>
+  </div>
+</div>
+
+<footer class="mega-footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="index.html"><h2>&#9992; Stackly Airlines</h2></a>
+      <p>Premium airline experiences crafted for modern travelers. Explore luxury journeys, smart travel technology, and unforgettable adventures.</p>
+      <div class="social-row">
+        <!--<div class="social-circle">&#128280;</div>-->
+        <div class="social-circle" data-404>&#128248;</div>
+        <div class="social-circle" data-404>&#9654;</div>
+        <div class="social-circle" data-404>&#120143;</div>
+       <!----<div class="social-circle" data-404>&#128221;</div>-->
+      </div>
+    </div>
+    <div class="footer-links-col"><h3>Company</h3>
+      <a href="about.html">About Us</a><a href="404.html">Careers</a>
+      <a href="404.html">Investors</a><a href="404.html">Newsroom</a>
+    </div>
+    <div class="footer-links-col"><h3>Travel</h3>
+      <a href="index.html">Flights</a><a href="hotels.html">Hotels</a>
+      <a href="packages.html">Packages</a><a href="deals.html">Deals</a>
+    </div>
+    <div class="footer-links-col"><h3>Support</h3>
+      <a href="contact.html">Help Center</a><a href="404.html">Refund Policy</a>
+      <a href="404.html">Travel Insurance</a><a href="contact.html">Customer Care</a>
+    </div>
+    <div class="newsletter-box"><h3>Join Newsletter</h3>
+      <p>Receive exclusive offers and premium travel updates.</p>
+      <div class="newsletter-input">
+        <input type="email" placeholder="Enter your email">
+        <button onclick="show404Page()">Subscribe</button>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom"><p>&copy; 2026 Stackly Airlines &mdash; Premium Luxury Airline Experience</p></div>
+</footer>
+<script src="main.js"></script>
+<script src="navigation.js"></script>
+<script src="404.js"></script>
+<script src="utils.js"></script>
+<script>
+function showToast(msg,icon){var t=document.getElementById('toast'),ti=document.getElementById('toastIcon'),tm=document.getElementById('toastMsg');if(!t)return;ti.textContent=icon||'&#10003;';tm.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800)}
+function openModal(){var o=document.getElementById('modalOverlay');if(o)o.classList.add('open')}
+function closeModal(){var o=document.getElementById('modalOverlay');if(o)o.classList.remove('open')}
+function closeModalOutside(e){if(e.target===document.getElementById('modalOverlay'))closeModal()}
+function switchAuthTab(tab){var sf=document.getElementById('signinForm'),su=document.getElementById('signupForm'),st=document.getElementById('signinTab'),sut=document.getElementById('signupTab');if(tab==='signin'){sf.style.display='block';su.style.display='none';st.classList.add('active');sut.classList.remove('active')}else{sf.style.display='none';su.style.display='block';st.classList.remove('active');sut.classList.add('active')}}
+function doSignIn(){var email=document.getElementById('loginEmail').value.trim(),pass=document.getElementById('loginPass').value,err=document.getElementById('modalError');if(!email||!pass){err.textContent='Please fill in all fields.';return}err.textContent='';closeModal();showToast('Signed in successfully!','&#10003;');document.getElementById('signInBtn').style.display='none';document.getElementById('userBtn').style.display='inline-flex';document.getElementById('userInitials').textContent=email[0].toUpperCase();document.getElementById('ddEmail').textContent=email;document.getElementById('ddName').textContent=email.split('@')[0]}
+function doSignUp(){var name=document.getElementById('regName').value.trim(),email=document.getElementById('regEmail').value.trim(),pass=document.getElementById('regPass').value,err=document.getElementById('modalError');if(!name||!email||!pass){err.textContent='Please fill in all fields.';return}if(pass.length<8){err.textContent='Password must be at least 8 characters.';return}err.textContent='';document.getElementById('modalSuccessMsg').textContent='Account created! Signing you in…';setTimeout(()=>{closeModal();showToast('Welcome to Stackly, '+name.split(' ')[0]+'!','&#127881;')},1200)}
+function socialSignIn(p){closeModal();showToast('Signed in with '+p+'!','&#10003;')}
+function signOut(){document.getElementById('signInBtn').style.display='inline-flex';document.getElementById('userBtn').style.display='none';document.getElementById('userDropdown').classList.remove('open');showToast('Signed out successfully.','&#128075;')}
+function toggleUserMenu(){document.getElementById('userDropdown').classList.toggle('open')}
+function toggleMobileMenu(){document.getElementById('mobileMenu').classList.toggle('open')}
+function closeMobileMenu(){document.getElementById('mobileMenu').classList.remove('open')}
+function show404Page(){var o=document.getElementById('error404Overlay');if(o)o.classList.add('show')}
+document.addEventListener('DOMContentLoaded',function(){
+  var btn=document.getElementById('error404GoHome');
+  if(btn)btn.onclick=function(){document.getElementById('error404Overlay').classList.remove('show');window.location.href='index.html'};
+  document.querySelectorAll('[data-404]').forEach(el=>el.addEventListener('click',show404Page));
+});
+</script>
+<script>
+
+function getFiltered(){return POSTS.filter(p=>{const mc=activeCategory==='All'||p.cat===activeCategory;const ms=searchQuery===''||p.title.toLowerCase().includes(searchQuery)||p.excerpt.toLowerCase().includes(searchQuery)||p.author.toLowerCase().includes(searchQuery);return mc&&ms})}
+function renderBlog(){
+  const grid=document.getElementById('blogGrid'),noRes=document.getElementById('noResults'),lmWrap=document.getElementById('loadMoreWrap');
+  const filtered=getFiltered(),slice=filtered.slice(0,visibleCount);
+  grid.innerHTML='';
+  noRes.style.display=filtered.length===0?'block':'none';
+  lmWrap.style.display=visibleCount<filtered.length?'block':'none';
+  slice.forEach((p,idx)=>{
+    const isFeat=idx===0&&activeCategory==='All'&&searchQuery===''&&p.id===1;
+    const card=document.createElement('div');
+    card.className='blog-card'+(isFeat?' blog-featured':'');
+    card.onclick=()=>window.location.href='blog-post-'+p.id+'.html';
+    card.innerHTML=`
+      <div class="blog-card-img-wrap" ${isFeat?'style="height:auto"':''}>
+        <img class="blog-card-img" src="${p.card}" alt="${p.title}" loading="lazy">
+        <div class="blog-card-badge">${p.badge}</div>
+      </div>
+      <div class="blog-card-body">
+        <div class="blog-card-meta"><span>${p.date}</span><span class="dot"></span><span>${p.read} read</span></div>
+        <div class="blog-card-title">${p.title}</div>
+        <div class="blog-card-excerpt">${p.excerpt}</div>
+        <div class="blog-card-footer">
+          <div class="blog-card-author">
+            <div class="author-avatar"><img src="${p.author_img}" alt="${p.author}" loading="lazy"></div>
+            <span>${p.author}</span>
+          </div>
+          <div class="blog-read-btn">Read &rarr;</div>
+        </div>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+function setCategory(btn){activeCategory=btn.dataset.cat;visibleCount=6;document.querySelectorAll('.blog-chip').forEach(c=>c.classList.remove('active'));btn.classList.add('active');renderBlog()}
+function filterBlog(){searchQuery=document.getElementById('blogSearch').value.toLowerCase();visibleCount=6;renderBlog()}
+function filterByDest(name){document.getElementById('blogSearch').value=name;filterBlog();document.getElementById('blogSearch').scrollIntoView({behavior:'smooth',block:'center'})}
+function loadMore(){visibleCount+=PAGE_SIZE;renderBlog();showToast('More articles loaded!','&#128218;')}
+function subscribeNewsletter(){var e=document.getElementById('nlEmail').value.trim();if(!e||!e.includes('@')){showToast('Please enter a valid email.','&#9888;');return}document.getElementById('nlEmail').value='';showToast('Subscribed! Welcome aboard.','&#9992;')}
+document.addEventListener('DOMContentLoaded',renderBlog);
+</script>
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stackly Airlines — Hotels</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="animations.css">
+<link rel="stylesheet" href="responsive.css">
+</head>
+<body>
+<!-- ════ NAVBAR ════ -->
+<nav>
+  <a class="logo" href="index.html" aria-label="Stackly Airlines Home">
+    <svg width="150" height="36" viewBox="0 0 150 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <text x="4" y="26" font-family="Georgia,serif" font-size="22" font-weight="700" fill="#c9a84c" letter-spacing="-0.5">✈ Stackly</text>
+    </svg>
+  </a>
+  <ul class="nav-links">
+    <li><a id="nav-flights"  href="index.html">Flights</a></li>
+    <li><a id="nav-hotels"   href="hotels.html">Hotels</a></li>
+    <li><a id="nav-packages" href="packages.html">Packages</a></li>
+    <li><a id="nav-mytrips"  href="mytrips.html">My Trips</a></li>
+    <li><a id="nav-deals"    href="deals.html">Deals</a></li>
+    <li><a id="nav-Blog"  href="Blog.html">Blog</a></li>
+    <li><a id="nav-about"    href="about.html">About</a></li>
+    <li><a id="nav-contact"  href="contact.html">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="user-menu-wrap" id="userMenuWrap">
+      <button class="nav-cta" id="signInBtn" onclick="openModal()">Sign In</button>
+      <button class="nav-cta signed-in" id="userBtn" style="display:none" onclick="toggleUserMenu()">
+        <span id="userInitials">A</span> Account ▾
+      </button>
+      <div class="user-dropdown" id="userDropdown">
+        <div class="user-info">
+          <div class="user-name"  id="ddName">—</div>
+          <div class="user-email" id="ddEmail">—</div>
+          <div class="user-miles">✦ <span id="ddMiles">0</span> Miles</div>
+        </div>
+        <a class="dropdown-item" href="mytrips.html">✈ My Trips</a>
+        <button class="dropdown-item" onclick="showToast('Profile coming soon!','⚙️')">⚙️ Profile</button>
+        <button class="dropdown-item" onclick="showToast('Miles dashboard coming soon!','🏆')">🏆 Miles</button>
+        <button class="dropdown-item danger" onclick="signOut()">Sign Out</button>
+      </div>
+    </div>
+    <button class="hamburger" id="hamburger" onclick="toggleMobileMenu()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ════ MOBILE MENU ════ -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html"    onclick="closeMobileMenu()">✈ Flights</a>
+  <a href="hotels.html"   onclick="closeMobileMenu()">🏨 Hotels</a>
+  <a href="packages.html" onclick="closeMobileMenu()">🧳 Packages</a>
+  <a href="mytrips.html"  onclick="closeMobileMenu()">📋 My Trips</a>
+  <a href="deals.html"    onclick="closeMobileMenu()">🔥 Deals</a>
+  <a href="about.html"    onclick="closeMobileMenu()">🌐 About</a>
+  <a href="contact.html"  onclick="closeMobileMenu()">📞 Contact</a>
+  <a class="mob-cta" onclick="openModal();closeMobileMenu()" id="mobSignIn">Sign In</a>
+</div>
+
+<a class="home-float-btn" href="index.html" title="Go Home">⌂</a>
+<div class="toast" id="toast"><span class="toast-icon" id="toastIcon">✓</span><span class="toast-msg" id="toastMsg">Done!</span></div>
+<!-- ════ SIGN IN MODAL ════ -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-logo">✈ Stackly</div>
+    <h2 id="modalTitle">Welcome back</h2>
+    <p id="modalSubtitle">Sign in to access your trips and miles</p>
+    <div class="modal-tabs">
+      <button class="modal-tab active" id="signinTab" onclick="switchAuthTab('signin')">Sign In</button>
+      <button class="modal-tab"        id="signupTab" onclick="switchAuthTab('signup')">Create Account</button>
+    </div>
+    <div id="modalError"      class="modal-error"></div>
+    <div id="modalSuccessMsg" class="modal-success-msg"></div>
+    <div id="signinForm">
+      <div class="form-field"><label>Email</label><input type="email" id="loginEmail" placeholder="you@example.com"/></div>
+      <div class="form-field"><label>Password</label><input type="password" id="loginPass" placeholder="••••••••"/></div>
+      <div class="form-field"><label>Role field</label>
+        <select id="Rolefield">
+          <option value="">Select a Rolefield...</option>
+          <option>Flights</option>
+          <option>Hotels</option>
+          <option>Packages</option>
+          <option>My Trips</option>
+          <option>Deals</option>
+          <option>About</option>
+          <option>Contact</option>
+          
+        </select>
+      </div>
+     
+     
+      <button class="modal-submit" onclick="doSignIn()">Sign In →</button>
+      <!-- ════ <div class="modal-divider">— or continue with —</div>
+      <div class="social-btns">
+        <button class="social-btn" onclick="socialSignIn('Google')">🌐 Google</button>
+        <button class="social-btn" onclick="socialSignIn('Apple')">🍎 Apple</button>
+      </div>════ -->
+    </div>
+    <div id="signupForm" style="display:none">
+      <div class="form-field"><label>Full Name</label><input type="text" id="regName" placeholder="Priya Sharma"/></div>
+      <div class="form-field"><label>Email</label><input type="email" id="regEmail" placeholder="you@example.com"/></div>
+      <div class="form-field"><label>Password</label><input type="password" id="regPass" placeholder="Min. 8 characters"/></div>
+     
+     
+      <button class="modal-submit" onclick="doSignUp()">Create Account →</button>
+    </div>
+  </div>
+</div>
+<!-- ════ 404 OVERLAY ════ -->
+<div class="error-404-overlay" id="error404Overlay">
+  <div class="error-404-box">
+    <div class="error-404-num">404</div>
+    <div class="error-404-subtitle">Feature Unavailable</div>
+    <div class="error-404-title">Page Not Found</div>
+    <div class="error-404-desc">Oops! This feature is currently unavailable.<br>Head back and explore what's ready for you.</div>
+    <button class="error-404-btn" id="error404GoHome">⌂ Go Home</button>
+  </div>
+</div>
+<!-- ════ HOTELS PAGE ════ -->
+<div class="page-hero">
+  <h1>Find Your Perfect <span>Stay</span></h1>
+  <p>Exclusive hotel rates when you book with your Stackly flight. 10,000+ properties worldwide.</p>
+  <div class="hotel-search-box">
+    <div class="hotel-search-grid">
+      <div class="field-group"><label>Destination</label><input type="text" id="hotelDest" placeholder="City, hotel or landmark"/></div>
+      <div class="field-group"><label>Check-in</label><input type="date" id="hotelIn"/></div>
+      <div class="field-group"><label>Check-out</label><input type="date" id="hotelOut"/></div>
+      <div class="field-group"><label>Guests</label>
+        <select><option>1 Guest, 1 Room</option><option>2 Guests, 1 Room</option><option>2 Guests, 2 Rooms</option><option>4 Guests, 2 Rooms</option></select>
+      </div>
+      <div class="field-group" style="align-self:flex-end">
+        <button class="search-btn" onclick="show404Page()">🏨 Search</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="cards-grid">
+  <div class="img-card" onclick="show404Page()"><div class="img-card-img"><div class="card-badge-img">★★★★★</div><img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=380&q=55&auto=format&fit=crop" alt="Dubai" loading="lazy"/></div><div class="img-card-body"><div class="img-card-name">Burj Al Arab Jumeirah</div><div class="img-card-loc">📍 Dubai, UAE</div><div class="img-card-footer"><div class="img-card-price">₹52,000 <span>/ night</span></div><div class="img-card-rating">9.6 ★</div></div></div></div>
+  <div class="img-card" onclick="show404Page()"><div class="img-card-img"><div class="card-badge-img">★★★★★</div><img src="https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?w=380&q=55&auto=format&fit=crop" alt="Luxury hotel" loading="lazy"/></div><div class="img-card-body"><div class="img-card-name">The Leela Palace</div><div class="img-card-loc">📍 New Delhi, India</div><div class="img-card-footer"><div class="img-card-price">₹18,500 <span>/ night</span></div><div class="img-card-rating">9.2 ★</div></div></div></div>
+  <div class="img-card" onclick="show404Page()"><div class="img-card-img"><div class="card-badge-img">★★★★★</div><img src="https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=380&q=55&auto=format&fit=crop" alt="Singapore" loading="lazy"/></div><div class="img-card-body"><div class="img-card-name">Marina Bay Sands</div><div class="img-card-loc">📍 Singapore</div><div class="img-card-footer"><div class="img-card-price">₹28,000 <span>/ night</span></div><div class="img-card-rating">9.4 ★</div></div></div></div>
+  <div class="img-card" onclick="show404Page()"><div class="img-card-img"><div class="card-badge-img">★★★★★</div><img src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=380&q=55&auto=format&fit=crop" alt="London" loading="lazy"/></div><div class="img-card-body"><div class="img-card-name">The Ritz London</div><div class="img-card-loc">📍 London, UK</div><div class="img-card-footer"><div class="img-card-price">₹72,000 <span>/ night</span></div><div class="img-card-rating">9.7 ★</div></div></div></div>
+  <div class="img-card" onclick="show404Page()"><div class="img-card-img"><div class="card-badge-img">★★★★★</div><img src="https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?w=380&q=55&auto=format&fit=crop" alt="Sydney" loading="lazy"/></div><div class="img-card-body"><div class="img-card-name">Park Hyatt Sydney</div><div class="img-card-loc">📍 Sydney, Australia</div><div class="img-card-footer"><div class="img-card-price">₹38,000 <span>/ night</span></div><div class="img-card-rating">9.5 ★</div></div></div></div>
+  <div class="img-card" onclick="show404Page()"><div class="img-card-img"><div class="card-badge-img">★★★★★</div><img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=380&q=55&auto=format&fit=crop" alt="Paris" loading="lazy"/></div><div class="img-card-body"><div class="img-card-name">Hotel Plaza Athénée</div><div class="img-card-loc">📍 Paris, France</div><div class="img-card-footer"><div class="img-card-price">₹65,000 <span>/ night</span></div><div class="img-card-rating">9.8 ★</div></div></div></div>
+</div>
+<!-- ════ FOOTER ════ -->
+<footer class="mega-footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="index.html" style="text-decoration:none">
+        <h2>✈ Stackly Airlines</h2>
+      </a>
+      <p>Premium airline experiences crafted for modern travelers. Explore luxury journeys, smart travel technology, and unforgettable adventures.</p>
+      <div class="social-row">
+        <!--<div class="social-circle">📘</div>-->
+        <div class="social-circle" data-404>📸</div>
+        <div class="social-circle" data-404>▶</div>
+        <div class="social-circle" data-404>𝕏</div>
+        
+      </div>
+    </div>
+    <div class="footer-links-col">
+      <h3>Company</h3>
+      <a href="about.html">About Us</a>
+      <a href="404.html">Careers</a>
+      <a href="404.html">Investors</a>
+      <a href="404.html">Newsroom</a>
+    </div>
+    <div class="footer-links-col">
+      <h3>Travel</h3>
+        <a href="index.html">Flights</a>
+        <a href="hotels.html">Hotels</a>
+        <a href="packages.html">Packages</a>
+        <a href="deals.html">Deals</a>
+    </div>
+    <div class="footer-links-col">
+      <h3>Support</h3>
+      <a href="contact.html">Help Center</a>
+      <a href="404.html">Refund Policy</a>
+      <a href="404.html">Travel Insurance</a>
+      <a href="contact.html">Customer Care</a>
+    </div>
+    <div class="newsletter-box">
+      <h3>Join Newsletter</h3>
+      <p>Receive exclusive offers and premium travel updates.</p>
+      <div class="newsletter-input">
+        <input type="email" placeholder="Enter your email">
+        <button onclick="show404Page()">Subscribe</button>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 Stackly Airlines — Premium Luxury Airline Experience</p>
+  </div>
+</footer>
+<script src="main.js"></script>
+<script src="navigation.js"></script>
+<script src="404.js"></script>
+<script src="utils.js"></script>
+</body>
+</html>
